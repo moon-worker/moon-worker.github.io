@@ -244,8 +244,8 @@ button:focus-visible,
 
 .meta-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.9rem 1.25rem;
   padding-block-start: 1.25rem;
   border-block-start: 1px solid var(--border);
 }
@@ -350,11 +350,17 @@ button:focus-visible,
 
 .anchor-list {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
   margin: 1.25rem 0 0;
   padding: 0;
   list-style: none;
+}
+
+@media (max-width: 640px) {
+  .anchor-list {
+    grid-template-columns: 1fr;
+  }
 }
 
 .anchor-list li a {
@@ -391,6 +397,9 @@ button:focus-visible,
 }
 
 @media (max-width: 960px) {
+  html {
+    scroll-padding-top: 9.5rem;
+  }
   .article-layout {
     grid-template-columns: minmax(0, 1fr);
   }

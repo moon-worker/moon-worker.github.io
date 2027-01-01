@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const s = localStorage.getItem("color-scheme");
+      document.querySelector('meta[name="color-scheme"]').content = s === "light" || s === "dark" ? s : "light dark";
+    } catch {}
+  </script>
+  <title>Security Research &amp; Advisories — Xiao Wang (PDSCS Team@CEPRI)</title>
+  <meta name="description" content="Public vulnerability advisories and coordinated disclosure references published by Xiao Wang (PDSCS Team@CEPRI) / moon-worker.">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./">
+        <span class="brand-mark" aria-hidden="true">SR</span>
+        <span>moon-worker Security Advisories</span>
+      </a>
+      <div class="header-actions">
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="./" aria-current="page">Advisories</a>
+          <a href="advisories/2027-01-01-rt-thread-smart-four-kernel-vulnerabilities/">RT-Thread Smart (2027-01-01)</a>
+          <a href="https://github.com/moon-worker" rel="noopener noreferrer">GitHub</a>
+        </nav>
+        <div class="theme-toggle" role="group" aria-label="Color theme">
+          <button type="button" class="theme-btn" data-theme="light" aria-pressed="false">Light</button>
+          <button type="button" class="theme-btn" data-theme="dark" aria-pressed="false">Dark</button>
+          <button type="button" class="theme-btn" data-theme="system" aria-pressed="true">System</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="home-shell">
+    <section class="hero">
+      <span class="eyebrow">Coordinated Disclosure &amp; Public References</span>
+      <h1>Security Research &amp; Vulnerability Advisories</h1>
+      <p class="hero-lead">
+        Defensive root-cause analyses, hardware verification summaries, and remediation guidance for operating-system, embedded RTOS, and access-control vulnerabilities discovered by <strong>Xiao Wang (PDSCS Team@CEPRI)</strong>.
+      </p>
+      <div class="meta-grid">
+        <div class="meta-item">
+          <span class="meta-label">Researcher</span>
+          <span class="meta-value">Xiao Wang · PDSCS Team@CEPRI</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">GitHub</span>
+          <span class="meta-value"><a href="https://github.com/moon-worker" rel="noopener noreferrer">@moon-worker</a></span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Contact</span>
+          <span class="meta-value"><a href="mailto:watson_@outlook.com">watson_@outlook.com</a></span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Disclosure Policy</span>
+          <span class="meta-value">Defensive Technical References Only</span>
+        </div>
+      </div>
+    </section>
+
+    <article class="advisory-card">
+      <div class="advisory-card-head">
+        <span class="badge badge-crit">4 CVE-Eligible Findings</span>
+        <span class="badge badge-accent">RT-Thread Smart &le; v5.4.0</span>
+        <time datetime="2027-01-01">Published 2027-01-01</time>
+      </div>
+      <h2>
+        <a href="advisories/2027-01-01-rt-thread-smart-four-kernel-vulnerabilities/">
+          Four Kernel Privilege-Boundary &amp; Memory-Management Vulnerabilities in RT-Thread Smart (v5.4.0)
+        </a>
+      </h2>
+      <p>
+        Public technical advisory covering four independently validated kernel flaws in <code>RT-Thread/rt-thread</code> (commit <code>332ac026959d</code>), verified on physical ARM64 hardware (<code>ATK-DLRK3568B2</code>, Quad Cortex-A55) and validated as CVE-eligible by VulnCheck CNA on 2026-12-22. Each finding has its own permanent anchor URL below:
+      </p>
+      <ul class="anchor-list">
+        <li>
+          <a href="advisories/2027-01-01-rt-thread-smart-four-kernel-vulnerabilities/#rtt-10-sigreturn-el0-to-el1">
+            <span class="anchor-id">§1 · #rtt-10-sigreturn-el0-to-el1</span>
+            <strong>Unsanitized <code>sigreturn</code> Exception Frame (EL0&rarr;EL1)</strong>
+            <span class="mono">CWE-269 / CWE-367 · 771f82d7-…</span>
+          </a>
+        </li>
+        <li>
+          <a href="advisories/2027-01-01-rt-thread-smart-four-kernel-vulnerabilities/#rtt-02a-lwp-shm-dangling-pte">
+            <span class="anchor-id">§2 · #rtt-02a-lwp-shm-dangling-pte</span>
+            <strong>Missing PTE Unmap in <code>on_shm_varea_close()</code></strong>
+            <span class="mono">CWE-416 · 0dd714cb-…</span>
+          </a>
+        </li>
+        <li>
+          <a href="advisories/2027-01-01-rt-thread-smart-four-kernel-vulnerabilities/#rtt-02b-lwp-shm-lock-double-free">
+            <span class="anchor-id">§3 · #rtt-02b-lwp-shm-lock-double-free</span>
+            <strong>Missing <code>rt_mm_lock()</code> in <code>lwp_shmat()</code> / <code>lwp_shmrm()</code></strong>
+            <span class="mono">CWE-362 / CWE-415 · 242ac5ec-…</span>
+          </a>
+        </li>
+        <li>
+          <a href="advisories/2027-01-01-rt-thread-smart-four-kernel-vulnerabilities/#rtt-04-timer-control-callback">
+            <span class="anchor-id">§4 · #rtt-04-timer-control-callback</span>
+            <strong>Unfiltered <code>sys_rt_timer_control()</code> Callback Commands</strong>
+            <span class="mono">CWE-284 / CWE-269 · 5322fdc6-…</span>
+          </a>
+        </li>
+      </ul>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <span>&copy; 2027 Xiao Wang (PDSCS Team@CEPRI) · Published for coordinated vulnerability disclosure &amp; defensive research.</span>
+    <span>No exploit weapons are published; snippets cite upstream source verbatim.</span>
+  </footer>
+
+  <script src="assets/theme.js"></script>
+</body>
+</html>

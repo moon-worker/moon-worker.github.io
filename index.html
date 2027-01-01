@@ -24,8 +24,8 @@
       </a>
       <div class="header-actions">
         <nav class="nav-links" aria-label="Primary navigation">
-          <a href="./" aria-current="page">Advisories</a>
-          <a href="advisories/2027-01-01-rt-thread-smart-four-kernel-vulnerabilities/">RT-Thread Smart (2027-01-01)</a>
+          <a href="./" aria-current="page">All Advisories</a>
+          <a href="https://github.com/RT-Thread/rt-thread" rel="noopener noreferrer">RT-Thread</a>
           <a href="https://github.com/moon-worker" rel="noopener noreferrer">GitHub</a>
         </nav>
         <div class="theme-toggle" role="group" aria-label="Color theme">
@@ -37,12 +37,12 @@
     </div>
   </header>
 
-  <main class="home-shell">
+  <main class="home-shell" style="max-width:1100px;">
     <section class="hero">
       <span class="eyebrow">Coordinated Disclosure &amp; Public References</span>
       <h1>Security Research &amp; Vulnerability Advisories</h1>
       <p class="hero-lead">
-        Defensive root-cause analyses, hardware verification summaries, and remediation guidance for operating-system, embedded RTOS, and access-control vulnerabilities discovered by <strong>Xiao Wang (PDSCS Team@CEPRI)</strong>.
+        Independent defensive advisory pages documenting root-cause analyses, hardware verification summaries, and remediation guidance for operating-system and embedded RTOS vulnerabilities discovered by <strong>Xiao Wang (PDSCS Team@CEPRI)</strong>.
       </p>
       <div class="meta-grid">
         <div class="meta-item">
@@ -58,60 +58,155 @@
           <span class="meta-value"><a href="mailto:watson_@outlook.com">watson_@outlook.com</a></span>
         </div>
         <div class="meta-item">
-          <span class="meta-label">Disclosure Policy</span>
-          <span class="meta-value">Defensive Technical References Only</span>
+          <span class="meta-label">Published Advisories</span>
+          <span class="meta-value">4 Standalone Pages (RT-Thread Smart v5.4.0)</span>
         </div>
       </div>
     </section>
 
-    <article class="advisory-card">
-      <div class="advisory-card-head">
-        <span class="badge badge-crit">4 CVE-Eligible Findings</span>
-        <span class="badge badge-accent">RT-Thread Smart &le; v5.4.0</span>
-        <time datetime="2027-01-01">Published 2027-01-01</time>
-      </div>
-      <h2>
-        <a href="advisories/2027-01-01-rt-thread-smart-four-kernel-vulnerabilities/">
-          Four Kernel Privilege-Boundary &amp; Memory-Management Vulnerabilities in RT-Thread Smart (v5.4.0)
-        </a>
-      </h2>
-      <p>
-        Public technical advisory covering four independently validated kernel flaws in <code>RT-Thread/rt-thread</code> (commit <code>332ac026959d</code>), verified on physical ARM64 hardware (<code>ATK-DLRK3568B2</code>, Quad Cortex-A55) and validated as CVE-eligible by VulnCheck CNA on 2026-12-22. Each finding has its own permanent anchor URL below:
+    <section class="panel" style="margin-block-end:1.75rem;">
+      <h2 style="margin-block-end:1rem;">RT-Thread Smart v5.4.0 Advisory Series (2027-01-01)</h2>
+      <p style="color:var(--text-muted);margin-block-end:1.25rem;">
+        Four distinct kernel vulnerabilities verified at upstream commit <code>332ac026959dab0c489ab7d8ac305f78f5559398</code> and validated as CVE-eligible by VulnCheck CNA on 2026-12-22. Each vulnerability has its own dedicated page:
       </p>
-      <ul class="anchor-list">
-        <li>
-          <a href="advisories/2027-01-01-rt-thread-smart-four-kernel-vulnerabilities/#rtt-10-sigreturn-el0-to-el1">
-            <span class="anchor-id">§1 · #rtt-10-sigreturn-el0-to-el1</span>
-            <strong>Unsanitized <code>sigreturn</code> Exception Frame (EL0&rarr;EL1)</strong>
-            <span class="mono">CWE-269 / CWE-367 · 771f82d7-…</span>
-          </a>
-        </li>
-        <li>
-          <a href="advisories/2027-01-01-rt-thread-smart-four-kernel-vulnerabilities/#rtt-02a-lwp-shm-dangling-pte">
-            <span class="anchor-id">§2 · #rtt-02a-lwp-shm-dangling-pte</span>
-            <strong>Missing PTE Unmap in <code>on_shm_varea_close()</code></strong>
-            <span class="mono">CWE-416 · 0dd714cb-…</span>
-          </a>
-        </li>
-        <li>
-          <a href="advisories/2027-01-01-rt-thread-smart-four-kernel-vulnerabilities/#rtt-02b-lwp-shm-lock-double-free">
-            <span class="anchor-id">§3 · #rtt-02b-lwp-shm-lock-double-free</span>
-            <strong>Missing <code>rt_mm_lock()</code> in <code>lwp_shmat()</code> / <code>lwp_shmrm()</code></strong>
-            <span class="mono">CWE-362 / CWE-415 · 242ac5ec-…</span>
-          </a>
-        </li>
-        <li>
-          <a href="advisories/2027-01-01-rt-thread-smart-four-kernel-vulnerabilities/#rtt-04-timer-control-callback">
-            <span class="anchor-id">§4 · #rtt-04-timer-control-callback</span>
-            <strong>Unfiltered <code>sys_rt_timer_control()</code> Callback Commands</strong>
-            <span class="mono">CWE-284 / CWE-269 · 5322fdc6-…</span>
-          </a>
-        </li>
-      </ul>
-    </article>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.15rem;">
+        <article class="advisory-card" style="padding:1.4rem 1.5rem;display:flex;flex-direction:column;">
+          <div class="advisory-card-head">
+            <span class="badge badge-crit">8.8 High</span>
+            <span class="badge badge-accent">RTT-10</span>
+            <time datetime="2027-01-01">2027-01-01</time>
+          </div>
+          <h3 style="margin:0 0 0.5rem;font-size:1.12rem;line-height:1.32;">
+            <a href="advisories/2027-01-01-rt-thread-smart-sigreturn-el0-to-el1-privilege-escalation/" style="color:var(--text);">
+              EL0-to-EL1 Privilege Escalation via Unsanitized <code>sigreturn</code> Frame
+            </a>
+          </h3>
+          <p style="font-size:0.88rem;color:var(--text-muted);margin:0 0 1rem;flex:1;">
+            <code>arch_signal_ucontext_restore()</code> returns user stack memory without sanitizing <code>SPSR_EL1</code>/<code>ELR_EL1</code>, letting EL0 jump directly into EL1.
+          </p>
+          <div style="font-size:0.78rem;display:flex;justify-content:space-between;align-items:center;gap:0.5rem;border-block-start:1px solid var(--border);padding-block-start:0.75rem;">
+            <span class="mono" style="color:var(--text-muted);">CWE-269 / CWE-367</span>
+            <a href="advisories/2027-01-01-rt-thread-smart-sigreturn-el0-to-el1-privilege-escalation/" style="font-weight:600;">Read advisory &rarr;</a>
+          </div>
+        </article>
+
+        <article class="advisory-card" style="padding:1.4rem 1.5rem;display:flex;flex-direction:column;">
+          <div class="advisory-card-head">
+            <span class="badge badge-high">High</span>
+            <span class="badge badge-accent">RTT-02A</span>
+            <time datetime="2027-01-01">2027-01-01</time>
+          </div>
+          <h3 style="margin:0 0 0.5rem;font-size:1.12rem;line-height:1.32;">
+            <a href="advisories/2027-01-01-rt-thread-smart-lwp-shm-dangling-pte-uaf/" style="color:var(--text);">
+              Missing PTE Unmap in <code>on_shm_varea_close()</code> (Dangling RW PTE / UAF)
+            </a>
+          </h3>
+          <p style="font-size:0.88rem;color:var(--text-muted);margin:0 0 1rem;flex:1;">
+            <code>on_shm_varea_close()</code> decrements <code>shm-&gt;ref</code> without calling <code>rt_varea_unmap_range()</code> before pages are returned via <code>rt_pages_free()</code>.
+          </p>
+          <div style="font-size:0.78rem;display:flex;justify-content:space-between;align-items:center;gap:0.5rem;border-block-start:1px solid var(--border);padding-block-start:0.75rem;">
+            <span class="mono" style="color:var(--text-muted);">CWE-416</span>
+            <a href="advisories/2027-01-01-rt-thread-smart-lwp-shm-dangling-pte-uaf/" style="font-weight:600;">Read advisory &rarr;</a>
+          </div>
+        </article>
+
+        <article class="advisory-card" style="padding:1.4rem 1.5rem;display:flex;flex-direction:column;">
+          <div class="advisory-card-head">
+            <span class="badge badge-high">High</span>
+            <span class="badge badge-accent">RTT-02B</span>
+            <time datetime="2027-01-01">2027-01-01</time>
+          </div>
+          <h3 style="margin:0 0 0.5rem;font-size:1.12rem;line-height:1.32;">
+            <a href="advisories/2027-01-01-rt-thread-smart-lwp-shm-missing-lock-double-free/" style="color:var(--text);">
+              Missing <code>rt_mm_lock()</code> in <code>lwp_shmat()</code> / <code>lwp_shmrm()</code> (Double-Free)
+            </a>
+          </h3>
+          <p style="font-size:0.88rem;color:var(--text-muted);margin:0 0 1rem;flex:1;">
+            Concurrent shared-memory attach/remove calls bypass <code>rt_mm_lock()</code>, enabling races and double-free of shared pages (single-UID ACL excluded).
+          </p>
+          <div style="font-size:0.78rem;display:flex;justify-content:space-between;align-items:center;gap:0.5rem;border-block-start:1px solid var(--border);padding-block-start:0.75rem;">
+            <span class="mono" style="color:var(--text-muted);">CWE-362 / CWE-415</span>
+            <a href="advisories/2027-01-01-rt-thread-smart-lwp-shm-missing-lock-double-free/" style="font-weight:600;">Read advisory &rarr;</a>
+          </div>
+        </article>
+
+        <article class="advisory-card" style="padding:1.4rem 1.5rem;display:flex;flex-direction:column;">
+          <div class="advisory-card-head">
+            <span class="badge badge-crit">8.8 High</span>
+            <span class="badge badge-accent">RTT-04</span>
+            <time datetime="2027-01-01">2027-01-01</time>
+          </div>
+          <h3 style="margin:0 0 0.5rem;font-size:1.12rem;line-height:1.32;">
+            <a href="advisories/2027-01-01-rt-thread-smart-sys-rt-timer-control-callback-overwrite/" style="color:var(--text);">
+              Unfiltered <code>sys_rt_timer_control()</code> Kernel Callback Commands
+            </a>
+          </h3>
+          <p style="font-size:0.88rem;color:var(--text-muted);margin:0 0 1rem;flex:1;">
+            <code>GET_FUNC</code>, <code>SET_FUNC</code>, <code>GET_PARM</code>, and <code>SET_PARM</code> pass straight through from EL0, distinct from handle validation in <code>CVE-2025-1115</code>.
+          </p>
+          <div style="font-size:0.78rem;display:flex;justify-content:space-between;align-items:center;gap:0.5rem;border-block-start:1px solid var(--border);padding-block-start:0.75rem;">
+            <span class="mono" style="color:var(--text-muted);">CWE-284 / CWE-269</span>
+            <a href="advisories/2027-01-01-rt-thread-smart-sys-rt-timer-control-callback-overwrite/" style="font-weight:600;">Read advisory &rarr;</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>CNA Reference Index</h2>
+      <div tabindex="0" role="region" aria-labelledby="cna-index-caption" class="table-wrapper">
+        <table class="summary-table">
+          <caption id="cna-index-caption" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);">Direct links and VulnCheck tracking UUIDs for the four standalone advisory pages</caption>
+          <thead>
+            <tr>
+              <th>Advisory Page</th>
+              <th>VulnCheck Tracking UUID</th>
+              <th>Component / Code Path</th>
+              <th>CWE</th>
+              <th>Severity</th>
+              <th>Scope Note</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th><a href="advisories/2027-01-01-rt-thread-smart-sigreturn-el0-to-el1-privilege-escalation/">RTT-10</a></th>
+              <td class="mono">771f82d7-5a16-5b33-a046-1deb5bb752e4</td>
+              <td class="mono">lwp_arch.c, lwp_gcc.S</td>
+              <td class="mono">CWE-269, CWE-367</td>
+              <td><span class="badge badge-crit">8.8 High</span></td>
+              <td>AArch64 HW verified; RV64 same pattern</td>
+            </tr>
+            <tr>
+              <th><a href="advisories/2027-01-01-rt-thread-smart-lwp-shm-dangling-pte-uaf/">RTT-02A</a></th>
+              <td class="mono">0dd714cb-9038-53fe-acd4-bd97ac1c6ecf</td>
+              <td class="mono">components/lwp/lwp_shm.c:59-64</td>
+              <td class="mono">CWE-416</td>
+              <td><span class="badge badge-high">High</span></td>
+              <td>Missing <code>rt_varea_unmap_range()</code></td>
+            </tr>
+            <tr>
+              <th><a href="advisories/2027-01-01-rt-thread-smart-lwp-shm-missing-lock-double-free/">RTT-02B</a></th>
+              <td class="mono">242ac5ec-0180-5631-b72d-b46b4dd25520</td>
+              <td class="mono">components/lwp/lwp_shm.c:252-365</td>
+              <td class="mono">CWE-362, CWE-415</td>
+              <td><span class="badge badge-high">High</span></td>
+              <td>Missing <code>rt_mm_lock()</code> only</td>
+            </tr>
+            <tr>
+              <th><a href="advisories/2027-01-01-rt-thread-smart-sys-rt-timer-control-callback-overwrite/">RTT-04</a></th>
+              <td class="mono">5322fdc6-c11d-55e8-a9e9-0b774965c03f</td>
+              <td class="mono">syscall_rt_ipc.c:1188-1191</td>
+              <td class="mono">CWE-284, CWE-269</td>
+              <td><span class="badge badge-crit">8.8 High</span></td>
+              <td>Callback cmds only; handles in <code>CVE-2025-1115</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
   </main>
 
-  <footer class="site-footer">
+  <footer class="site-footer" style="max-width:1100px;">
     <span>&copy; 2027 Xiao Wang (PDSCS Team@CEPRI) · Published for coordinated vulnerability disclosure &amp; defensive research.</span>
     <span>No exploit weapons are published; snippets cite upstream source verbatim.</span>
   </footer>

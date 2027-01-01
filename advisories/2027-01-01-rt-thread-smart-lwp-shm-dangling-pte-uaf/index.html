@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const s = localStorage.getItem("color-scheme");
+      document.querySelector('meta[name="color-scheme"]').content = s === "light" || s === "dark" ? s : "light dark";
+    } catch {}
+  </script>
+  <title>RT-Thread Smart v5.4.0: Missing PTE Unmap in on_shm_varea_close() (Dangling User RW PTE / UAF)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234338ca'/%3E%3Ctext x='16' y='21' font-family='monospace' font-size='14' font-weight='700' text-anchor='middle' fill='white'%3ESR%3C/text%3E%3C/svg%3E">
+  <meta name="description" content="Security advisory for RT-Thread Smart v5.4.0 (commit 332ac026959dab0c489ab7d8ac305f78f5559398): on_shm_varea_close() in components/lwp/lwp_shm.c omits rt_varea_unmap_range(), leaving dangling user RW PTEs after physical frames are freed (CWE-416).">
+  <link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true">SR</span>
+        <span>moon-worker Security Advisories</span>
+      </a>
+      <div class="header-actions">
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="../../">All Advisories</a>
+          <a href="./" aria-current="page">RTT-02A</a>
+          <a href="https://github.com/RT-Thread/rt-thread" rel="noopener noreferrer">Upstream Repo</a>
+        </nav>
+        <div class="theme-toggle" role="group" aria-label="Color theme">
+          <button type="button" class="theme-btn" data-theme="light" aria-pressed="false">Light</button>
+          <button type="button" class="theme-btn" data-theme="dark" aria-pressed="false">Dark</button>
+          <button type="button" class="theme-btn" data-theme="system" aria-pressed="true">System</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <span class="eyebrow">RTT-02A · VulnCheck CVD 0dd714cb-9038-53fe-acd4-bd97ac1c6ecf</span>
+      <h1>Missing Page-Table Unmap in <code>on_shm_varea_close()</code> Leaves Dangling User RW PTEs (UAF)</h1>
+      <p class="hero-lead">
+        In <strong>RT-Thread Smart</strong> (<code>RT-Thread/rt-thread</code>, tested at commit <code>332ac026959dab0c489ab7d8ac305f78f5559398</code>), <code>on_shm_varea_close()</code> in <code>components/lwp/lwp_shm.c</code> decrements <code>shm-&gt;ref</code> without calling <code>rt_varea_unmap_range()</code>, leaving stale writable user page-table entries after backing physical frames are returned to the kernel allocator via <code>rt_pages_free()</code>.
+      </p>
+      <div class="meta-grid">
+        <div class="meta-item">
+          <span class="meta-label">Supplier / Product</span>
+          <span class="meta-value">RT-Thread · RT-Thread Smart RTOS</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Affected Version / Commit</span>
+          <span class="meta-value">&le; v5.4.0 (<span class="mono">332ac026959d</span>, 2026-11-29)</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Severity / CWE</span>
+          <span class="meta-value"><span class="badge badge-high">High</span> <span class="mono">CWE-416</span></span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Affected Component</span>
+          <span class="meta-value mono" style="font-size:0.78em;">components/lwp/lwp_shm.c:59-64, 270</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">VulnCheck Tracking ID</span>
+          <span class="meta-value mono" style="font-size:0.78em;">0dd714cb-9038-53fe-acd4-bd97ac1c6ecf</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Published / Credit</span>
+          <span class="meta-value">2027-01-01 · PDSCS Team@CEPRI (Xiao Wang)</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="article-layout">
+      <aside class="toc-rail" aria-label="Advisory contents">
+        <p class="toc-title">On This Page</p>
+        <ul class="toc-list">
+          <li><a href="#overview">Overview &amp; Affected Paths</a></li>
+          <li><a href="#root-cause">Root Cause &amp; Source Code</a></li>
+          <li><a href="#verification">Verification Summary</a></li>
+          <li><a href="#remediation">Recommended Remediation</a></li>
+          <li><a href="#timeline">Disclosure Timeline</a></li>
+        </ul>
+        <hr class="toc-divider">
+        <p class="toc-title">Other Advisories in Series</p>
+        <ul class="toc-list">
+          <li><a href="../2027-01-01-rt-thread-smart-sigreturn-el0-to-el1-privilege-escalation/">RTT-10 · Unsanitized <code>sigreturn</code></a></li>
+          <li><a href="../2027-01-01-rt-thread-smart-lwp-shm-missing-lock-double-free/">RTT-02B · Missing Lock (Double-Free)</a></li>
+          <li><a href="../2027-01-01-rt-thread-smart-sys-rt-timer-control-callback-overwrite/">RTT-04 · Timer Callback Overwrite</a></li>
+        </ul>
+        <hr class="toc-divider">
+        <button type="button" class="copy-anchor-btn" data-copy-page="true" style="width:100%;justify-content:center;">Copy Page URL</button>
+      </aside>
+
+      <div class="article-main">
+        <section id="overview" class="panel">
+          <div class="section-header">
+            <div>
+              <div class="section-kicker">Advisory Summary · LWP Shared Memory Page-Table Lifecycle</div>
+              <h2>Overview &amp; Affected Code Paths</h2>
+            </div>
+            <button type="button" class="copy-anchor-btn" data-copy-page="true">Copy URL</button>
+          </div>
+          <dl class="facts-grid">
+            <div>
+              <dt>Repository</dt>
+              <dd><a href="https://github.com/RT-Thread/rt-thread" rel="noopener noreferrer">https://github.com/RT-Thread/rt-thread</a></dd>
+            </div>
+            <div>
+              <dt>Pinned Commit</dt>
+              <dd class="mono">332ac026959dab0c489ab7d8ac305f78f5559398</dd>
+            </div>
+            <div>
+              <dt>Affected Component / Code Path</dt>
+              <dd class="mono">components/lwp/lwp_shm.c:59-64 (on_shm_varea_close)<br>components/lwp/lwp_shm.c:265-275 (_lwp_shmrm / rt_pages_free)</dd>
+            </div>
+            <div>
+              <dt>Vulnerability Type</dt>
+              <dd>Use-After-Free / Dangling Hardware Page-Table Entry (<span class="mono">CWE-416</span>)</dd>
+            </div>
+          </dl>
+          <p class="callout">
+            <strong>Defensive Scope:</strong> No weaponized exploit binaries are hosted here. Snippets reproduce verbatim upstream source at commit <a href="https://github.com/RT-Thread/rt-thread/tree/332ac026959dab0c489ab7d8ac305f78f5559398" rel="noopener noreferrer"><code>332ac026959dab0c489ab7d8ac305f78f5559398</code></a>. Note that the companion locking race in <code>lwp_shmat()</code> / <code>lwp_shmrm()</code> is tracked separately on <a href="../2027-01-01-rt-thread-smart-lwp-shm-missing-lock-double-free/">its own advisory page (RTT-02B)</a>.
+          </p>
+        </section>
+
+        <section id="root-cause" class="panel">
+          <h2>Technical Root Cause &amp; Verbatim Upstream Code</h2>
+          <p>
+            When an LWP detaches a shared-memory mapping or exits, <code>mm_aspace</code> delegates hardware page-table teardown to <code>varea-&gt;mem_obj-&gt;on_varea_close(varea)</code>. In <code>components/lwp/lwp_shm.c:59-64</code>, <code>on_shm_varea_close()</code> only decrements <code>shm-&gt;ref -= 1</code> and omits calling <code>rt_varea_unmap_range()</code> (with accompanying TLB invalidation). Once <code>p-&gt;ref</code> drops to zero, <code>_lwp_shmrm()</code> returns the backing physical pages to the kernel buddy allocator via <code>rt_pages_free()</code> (line 270).
+          </p>
+          <p>
+            Because the user-space read-write PTEs (<code>MMU_MAP_U_RWCB</code>) and TLB entries were never removed during <code>on_shm_varea_close()</code>, stale writable mappings can continue referencing physical frames that have been freed and recycled for kernel objects or other processes, creating a page-level Use-After-Free condition (<code>CWE-416</code>).
+          </p>
+
+          <div class="code-wrap">
+            <div class="code-caption">
+              <span>components/lwp/lwp_shm.c:59-64</span>
+              <a href="https://github.com/RT-Thread/rt-thread/blob/332ac026959dab0c489ab7d8ac305f78f5559398/components/lwp/lwp_shm.c#L59-L64" rel="noopener noreferrer">View on GitHub</a>
+            </div>
+<pre><code>59: static void on_shm_varea_close(struct rt_varea *varea)
+60: {
+61:     struct lwp_shm_struct *shm;
+62:     shm = rt_container_of(varea-&gt;mem_obj, struct lwp_shm_struct, mem_obj);
+63:     shm-&gt;ref -= 1;
+64: }</code></pre>
+          </div>
+
+          <div class="code-wrap">
+            <div class="code-caption">
+              <span>components/lwp/lwp_shm.c:264-276 (backing pages freed once ref reaches 0)</span>
+              <a href="https://github.com/RT-Thread/rt-thread/blob/332ac026959dab0c489ab7d8ac305f78f5559398/components/lwp/lwp_shm.c#L264-L276" rel="noopener noreferrer">View on GitHub</a>
+            </div>
+<pre><code>264:     p = (struct lwp_shm_struct *)node_key-&gt;data;
+265:     if (p-&gt;ref)
+266:     {
+267:         return 0;
+268:     }
+269:     bit = rt_page_bits(p-&gt;size);
+270:     rt_pages_free((void *)p-&gt;addr, bit);
+271:     lwp_avl_remove(node_key, &amp;shm_tree_key);
+272:     node_pa = node_key + 1;
+273:     lwp_avl_remove(node_pa, &amp;shm_tree_pa);
+274:     rt_free(node_key);
+275:     shm_id_free(id);
+276:     return 0;</code></pre>
+          </div>
+        </section>
+
+        <section id="verification" class="panel">
+          <h2>Verification Summary</h2>
+          <p>
+            Verified against upstream <code>components/lwp/lwp_shm.c</code> at commit <code>332ac026959d</code> and corroborated on physical <code>ATK-DLRK3568B2</code> hardware (Rockchip RK3568B2 Quad Cortex-A55 <code>aarch64</code>) running RT-Thread Smart <code>v5.4.0</code>. After shared-memory detach, <code>on_shm_varea_close()</code> drops <code>shm-&gt;ref</code> without invoking <code>rt_varea_unmap_range()</code> or issuing architectural TLB invalidation, while subsequent <code>_lwp_shmrm()</code> frees the physical backing pages.
+          </p>
+        </section>
+
+        <section id="remediation" class="panel">
+          <h2>Recommended Remediation</h2>
+          <ul>
+            <li>Call <code>rt_varea_unmap_range(varea, varea-&gt;start, varea-&gt;size)</code> (ensuring architectural TLB shootdown) inside <code>on_shm_varea_close()</code> before decrementing <code>shm-&gt;ref</code>.</li>
+            <li>Ensure TLB invalidation completes across all cores in SMP configurations before physical frames are returned to the allocator via <code>rt_pages_free()</code>.</li>
+          </ul>
+        </section>
+
+        <section id="timeline" class="panel">
+          <h2>Disclosure Timeline &amp; Attribution</h2>
+          <ul>
+            <li><strong>2026-12-11:</strong> Hardware-verified report submitted privately to VulnCheck CNA (<code>disclosure@vulncheck.com</code>).</li>
+            <li><strong>2026-12-22:</strong> VulnCheck CNA validated tracking ID <code>0dd714cb-9038-53fe-acd4-bd97ac1c6ecf</code> as CVE-eligible and cleared public reference publication due to the lack of a clear confidential maintainer relay channel.</li>
+            <li><strong>2027-01-01:</strong> Standalone public advisory published at <code>moon-worker.github.io</code>.</li>
+          </ul>
+          <p>
+            <strong>AI Disclosure:</strong> Automated research tooling assisted in vulnerability discovery and drafting; the finding was independently reviewed and verified against upstream commit <code>332ac026959dab0c489ab7d8ac305f78f5559398</code> and physical hardware.
+          </p>
+          <p>
+            <strong>Credit:</strong> PDSCS Team@CEPRI (Xiao Wang) · <a href="mailto:watson_@outlook.com">watson_@outlook.com</a> · <a href="https://github.com/moon-worker" rel="noopener noreferrer">@moon-worker</a>
+          </p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <span>&copy; 2027 Xiao Wang (PDSCS Team@CEPRI) · RTT-02A Advisory</span>
+    <span><a href="../../">&larr; Back to All Advisories</a></span>
+  </footer>
+
+  <script src="../../assets/theme.js"></script>
+</body>
+</html>

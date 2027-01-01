@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const s = localStorage.getItem("color-scheme");
+      document.querySelector('meta[name="color-scheme"]').content = s === "light" || s === "dark" ? s : "light dark";
+    } catch {}
+  </script>
+  <title>RT-Thread Smart v5.4.0: Missing rt_mm_lock() in lwp_shmat() and lwp_shmrm() (Race / Double-Free)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234338ca'/%3E%3Ctext x='16' y='21' font-family='monospace' font-size='14' font-weight='700' text-anchor='middle' fill='white'%3ESR%3C/text%3E%3C/svg%3E">
+  <meta name="description" content="Security advisory for RT-Thread Smart v5.4.0 (commit 332ac026959dab0c489ab7d8ac305f78f5559398): lwp_shmat() and lwp_shmrm() omit rt_mm_lock(), enabling concurrent races and double-free of shared memory pages (CWE-362 / CWE-415).">
+  <link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true">SR</span>
+        <span>moon-worker Security Advisories</span>
+      </a>
+      <div class="header-actions">
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="../../">All Advisories</a>
+          <a href="./" aria-current="page">RTT-02B</a>
+          <a href="https://github.com/RT-Thread/rt-thread" rel="noopener noreferrer">Upstream Repo</a>
+        </nav>
+        <div class="theme-toggle" role="group" aria-label="Color theme">
+          <button type="button" class="theme-btn" data-theme="light" aria-pressed="false">Light</button>
+          <button type="button" class="theme-btn" data-theme="dark" aria-pressed="false">Dark</button>
+          <button type="button" class="theme-btn" data-theme="system" aria-pressed="true">System</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <span class="eyebrow">RTT-02B · VulnCheck CVD 242ac5ec-0180-5631-b72d-b46b4dd25520</span>
+      <h1>Missing <code>rt_mm_lock()</code> in <code>lwp_shmat()</code> and <code>lwp_shmrm()</code> Enables Concurrent Double-Free Race</h1>
+      <p class="hero-lead">
+        In <strong>RT-Thread Smart</strong> (<code>RT-Thread/rt-thread</code>, tested at commit <code>332ac026959dab0c489ab7d8ac305f78f5559398</code>), unlike <code>lwp_shmget()</code>, both <code>lwp_shmrm()</code> and <code>lwp_shmat()</code> in <code>components/lwp/lwp_shm.c</code> omit <code>rt_mm_lock()</code> / <code>rt_mm_unlock()</code>, permitting concurrent calls to race and free the same shared-memory pages and control block twice.
+      </p>
+      <div class="meta-grid">
+        <div class="meta-item">
+          <span class="meta-label">Supplier / Product</span>
+          <span class="meta-value">RT-Thread · RT-Thread Smart RTOS</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Affected Version / Commit</span>
+          <span class="meta-value">&le; v5.4.0 (<span class="mono">332ac026959d</span>, 2026-11-29)</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Severity / CWE</span>
+          <span class="meta-value"><span class="badge badge-high">High</span> <span class="mono">CWE-362 / CWE-415</span></span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Affected Component</span>
+          <span class="meta-value mono" style="font-size:0.78em;">components/lwp/lwp_shm.c:252-299, 302-365</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">VulnCheck Tracking ID</span>
+          <span class="meta-value mono" style="font-size:0.78em;">242ac5ec-0180-5631-b72d-b46b4dd25520</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Published / Credit</span>
+          <span class="meta-value">2027-01-01 · PDSCS Team@CEPRI (Xiao Wang)</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="article-layout">
+      <aside class="toc-rail" aria-label="Advisory contents">
+        <p class="toc-title">On This Page</p>
+        <ul class="toc-list">
+          <li><a href="#overview">Overview &amp; Scope Boundary</a></li>
+          <li><a href="#root-cause">Root Cause &amp; Source Code</a></li>
+          <li><a href="#remediation">Recommended Remediation</a></li>
+          <li><a href="#timeline">Disclosure Timeline</a></li>
+        </ul>
+        <hr class="toc-divider">
+        <p class="toc-title">Other Advisories in Series</p>
+        <ul class="toc-list">
+          <li><a href="../2027-01-01-rt-thread-smart-sigreturn-el0-to-el1-privilege-escalation/">RTT-10 · Unsanitized <code>sigreturn</code></a></li>
+          <li><a href="../2027-01-01-rt-thread-smart-lwp-shm-dangling-pte-uaf/">RTT-02A · Dangling PTE (UAF)</a></li>
+          <li><a href="../2027-01-01-rt-thread-smart-sys-rt-timer-control-callback-overwrite/">RTT-04 · Timer Callback Overwrite</a></li>
+        </ul>
+        <hr class="toc-divider">
+        <button type="button" class="copy-anchor-btn" data-copy-page="true" style="width:100%;justify-content:center;">Copy Page URL</button>
+      </aside>
+
+      <div class="article-main">
+        <section id="overview" class="panel">
+          <div class="section-header">
+            <div>
+              <div class="section-kicker">Advisory Summary · LWP Shared Memory Concurrency</div>
+              <h2>Overview &amp; Explicit Scope Boundary</h2>
+            </div>
+            <button type="button" class="copy-anchor-btn" data-copy-page="true">Copy URL</button>
+          </div>
+          <dl class="facts-grid">
+            <div>
+              <dt>Repository</dt>
+              <dd><a href="https://github.com/RT-Thread/rt-thread" rel="noopener noreferrer">https://github.com/RT-Thread/rt-thread</a></dd>
+            </div>
+            <div>
+              <dt>Pinned Commit</dt>
+              <dd class="mono">332ac026959dab0c489ab7d8ac305f78f5559398</dd>
+            </div>
+            <div>
+              <dt>Affected Component / Code Path</dt>
+              <dd class="mono">components/lwp/lwp_shm.c:252-299 (_lwp_shmrm / lwp_shmrm)<br>components/lwp/lwp_shm.c:302-365 (_lwp_shmat / lwp_shmat)</dd>
+            </div>
+            <div>
+              <dt>Vulnerability Type</dt>
+              <dd>Race Condition / Double-Free (<span class="mono">CWE-362 / CWE-415</span>)</dd>
+            </div>
+          </dl>
+          <div class="callout">
+            <strong>Scope Note (Per VulnCheck CNA Review 2026-12-22):</strong> This advisory is strictly limited to the missing <code>rt_mm_lock()</code> synchronization in <code>lwp_shmat()</code> and <code>lwp_shmrm()</code>. Because RT-Thread Smart currently operates with a single identity model (<code>UID/EUID = 0</code>), missing per-user ownership checks on shared-memory IDs are <em>not</em> claimed as a CVE vulnerability here. The separate missing PTE unmap in <code>on_shm_varea_close()</code> is published on <a href="../2027-01-01-rt-thread-smart-lwp-shm-dangling-pte-uaf/">its own advisory page (RTT-02A)</a>.
+          </div>
+        </section>
+
+        <section id="root-cause" class="panel">
+          <h2>Technical Root Cause &amp; Verbatim Upstream Code</h2>
+          <p>
+            Unlike <code>lwp_shmget()</code>, which serializes access to the global shared-memory AVL trees (<code>shm_tree_key</code>, <code>shm_tree_pa</code>) and ID table with <code>rt_mm_lock()</code> / <code>rt_mm_unlock()</code>, both <code>lwp_shmrm()</code> (lines 292–299) and <code>lwp_shmat()</code> (lines 353–365) omit <code>rt_mm_lock()</code> entirely.
+          </p>
+          <p>
+            Two concurrent callers invoking <code>lwp_shmrm(id)</code> when <code>p-&gt;ref == 0</code> can both pass the <code>shm_id_to_node(id)</code> lookup and the <code>if (p-&gt;ref)</code> check before either removes the node from the AVL trees or releases the slot via <code>shm_id_free(id)</code>. Both threads then invoke <code>rt_pages_free((void *)p-&gt;addr, bit)</code> and <code>rt_free(node_key)</code> on the same backing pages and control block, resulting in a double-free (<code>CWE-415</code>) and AVL tree corruption. Likewise, concurrent <code>lwp_shmat(id, ...)</code> and <code>lwp_shmrm(id)</code> calls race between reading <code>p-&gt;size</code> / mapping <code>&amp;p-&gt;mem_obj</code> and freeing <code>node_key</code>.
+          </p>
+
+          <div class="code-wrap">
+            <div class="code-caption">
+              <span>components/lwp/lwp_shm.c:252-299</span>
+              <a href="https://github.com/RT-Thread/rt-thread/blob/332ac026959dab0c489ab7d8ac305f78f5559398/components/lwp/lwp_shm.c#L252-L299" rel="noopener noreferrer">View on GitHub</a>
+            </div>
+<pre><code>252: static int _lwp_shmrm(int id)
+253: {
+...
+259:     node_key = shm_id_to_node(id);
+260:     if (!node_key)
+261:     {
+262:         return -1;
+263:     }
+264:     p = (struct lwp_shm_struct *)node_key-&gt;data;
+265:     if (p-&gt;ref)
+266:     {
+267:         return 0;
+268:     }
+269:     bit = rt_page_bits(p-&gt;size);
+270:     rt_pages_free((void *)p-&gt;addr, bit);
+271:     lwp_avl_remove(node_key, &amp;shm_tree_key);
+272:     node_pa = node_key + 1;
+273:     lwp_avl_remove(node_pa, &amp;shm_tree_pa);
+274:     rt_free(node_key);
+275:     shm_id_free(id);
+276:     return 0;
+277: }
+...
+292: int lwp_shmrm(int id)
+293: {
+294:     int ret = 0;
+295:
+296:     ret = _lwp_shmrm(id);
+297:
+298:     return ret;
+299: }</code></pre>
+          </div>
+
+          <div class="code-wrap">
+            <div class="code-caption">
+              <span>components/lwp/lwp_shm.c:353-365</span>
+              <a href="https://github.com/RT-Thread/rt-thread/blob/332ac026959dab0c489ab7d8ac305f78f5559398/components/lwp/lwp_shm.c#L353-L365" rel="noopener noreferrer">View on GitHub</a>
+            </div>
+<pre><code>353: void *lwp_shmat(int id, void *shm_vaddr)
+354: {
+355:     void *ret = RT_NULL;
+356:
+357:     if (((size_t)shm_vaddr &amp; ARCH_PAGE_MASK) != 0)
+358:     {
+359:         return RT_NULL;
+360:     }
+361:
+362:     ret = _lwp_shmat(id, shm_vaddr);
+363:
+364:     return ret;
+365: }</code></pre>
+          </div>
+        </section>
+
+        <section id="remediation" class="panel">
+          <h2>Recommended Remediation</h2>
+          <ul>
+            <li>Acquire <code>rt_mm_lock()</code> before invoking <code>_lwp_shmrm()</code> / <code>_lwp_shmat()</code> and release with <code>rt_mm_unlock()</code> on all return paths, matching the locking discipline used by <code>lwp_shmget()</code>.</li>
+            <li>Verify lock ordering between <code>rt_mm_lock()</code> and <code>lwp-&gt;aspace</code> locking inside <code>rt_aspace_map()</code> to avoid deadlocks under SMP execution.</li>
+          </ul>
+        </section>
+
+        <section id="timeline" class="panel">
+          <h2>Disclosure Timeline &amp; Attribution</h2>
+          <ul>
+            <li><strong>2026-12-11:</strong> Hardware-verified report submitted privately to VulnCheck CNA (<code>disclosure@vulncheck.com</code>).</li>
+            <li><strong>2026-12-22:</strong> VulnCheck CNA validated tracking ID <code>242ac5ec-0180-5631-b72d-b46b4dd25520</code> (scoped specifically to missing <code>rt_mm_lock()</code> locking in <code>lwp_shmat()</code> / <code>lwp_shmrm()</code>) as CVE-eligible and cleared public reference publication.</li>
+            <li><strong>2027-01-01:</strong> Standalone public advisory published at <code>moon-worker.github.io</code>.</li>
+          </ul>
+          <p>
+            <strong>AI Disclosure:</strong> Automated research tooling assisted in vulnerability discovery and drafting; the finding was independently reviewed and verified against upstream commit <code>332ac026959dab0c489ab7d8ac305f78f5559398</code>.
+          </p>
+          <p>
+            <strong>Credit:</strong> PDSCS Team@CEPRI (Xiao Wang) · <a href="mailto:watson_@outlook.com">watson_@outlook.com</a> · <a href="https://github.com/moon-worker" rel="noopener noreferrer">@moon-worker</a>
+          </p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <span>&copy; 2027 Xiao Wang (PDSCS Team@CEPRI) · RTT-02B Advisory</span>
+    <span><a href="../../">&larr; Back to All Advisories</a></span>
+  </footer>
+
+  <script src="../../assets/theme.js"></script>
+</body>
+</html>

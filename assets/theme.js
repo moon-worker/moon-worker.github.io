@@ -44,11 +44,13 @@
     }
   });
 
-  // One-click copy anchor URL buttons for CNA reference replies
+  // One-click copy page or anchor URL buttons for CNA reference replies
   document.querySelectorAll(".copy-anchor-btn").forEach((btn) => {
     btn.addEventListener("click", async () => {
       const anchor = btn.dataset.anchor || "";
-      const url = `${location.origin}${location.pathname}#${anchor}`;
+      const url = btn.dataset.copyPage === "true" || !anchor
+        ? `${location.origin}${location.pathname}`
+        : `${location.origin}${location.pathname}#${anchor}`;
       const orig = btn.textContent;
       try {
         await navigator.clipboard.writeText(url);
@@ -59,7 +61,7 @@
           btn.textContent = orig;
         }, 1600);
       } catch {
-        prompt("Copy section URL:", url);
+        prompt("Copy advisory URL:", url);
       }
     });
   });

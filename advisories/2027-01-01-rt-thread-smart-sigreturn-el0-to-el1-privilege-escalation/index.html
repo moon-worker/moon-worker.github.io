@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const s = localStorage.getItem("color-scheme");
+      document.querySelector('meta[name="color-scheme"]').content = s === "light" || s === "dark" ? s : "light dark";
+    } catch {}
+  </script>
+  <title>RT-Thread Smart v5.4.0: EL0-to-EL1 Privilege Escalation via Unsanitized sigreturn Frame</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234338ca'/%3E%3Ctext x='16' y='21' font-family='monospace' font-size='14' font-weight='700' text-anchor='middle' fill='white'%3ESR%3C/text%3E%3C/svg%3E">
+  <meta name="description" content="Security advisory for RT-Thread Smart v5.4.0 (commit 332ac026959dab0c489ab7d8ac305f78f5559398): local EL0-to-EL1 privilege escalation via unsanitized sigreturn SPSR_EL1 and ELR_EL1 exception frame (CWE-269 / CWE-367).">
+  <link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true">SR</span>
+        <span>moon-worker Security Advisories</span>
+      </a>
+      <div class="header-actions">
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="../../">All Advisories</a>
+          <a href="./" aria-current="page">RTT-10</a>
+          <a href="https://github.com/RT-Thread/rt-thread" rel="noopener noreferrer">Upstream Repo</a>
+        </nav>
+        <div class="theme-toggle" role="group" aria-label="Color theme">
+          <button type="button" class="theme-btn" data-theme="light" aria-pressed="false">Light</button>
+          <button type="button" class="theme-btn" data-theme="dark" aria-pressed="false">Dark</button>
+          <button type="button" class="theme-btn" data-theme="system" aria-pressed="true">System</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <span class="eyebrow">RTT-10 · VulnCheck CVD 771f82d7-5a16-5b33-a046-1deb5bb752e4</span>
+      <h1>Local EL0-to-EL1 Privilege Escalation via Unsanitized <code>sigreturn</code> Exception Frame in RT-Thread Smart</h1>
+      <p class="hero-lead">
+        In <strong>RT-Thread Smart</strong> (<code>RT-Thread/rt-thread</code>, tested at commit <code>332ac026959dab0c489ab7d8ac305f78f5559398</code>), <code>arch_signal_ucontext_restore()</code> returns a raw user-space stack pointer without copying the exception frame to kernel memory or sanitizing <code>SPSR_EL1</code> and <code>ELR_EL1</code>, allowing any unprivileged EL0 process to execute arbitrary code in EL1.
+      </p>
+      <div class="meta-grid">
+        <div class="meta-item">
+          <span class="meta-label">Supplier / Product</span>
+          <span class="meta-value">RT-Thread · RT-Thread Smart RTOS</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Affected Version / Commit</span>
+          <span class="meta-value">&le; v5.4.0 (<span class="mono">332ac026959d</span>, 2026-11-29)</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Severity / CWE</span>
+          <span class="meta-value"><span class="badge badge-crit">8.8 High</span> <span class="mono">CWE-269 / CWE-367</span></span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">CVSS v3.1 Vector</span>
+          <span class="meta-value mono" style="font-size:0.78em;">AV:L/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">VulnCheck Tracking ID</span>
+          <span class="meta-value mono" style="font-size:0.78em;">771f82d7-5a16-5b33-a046-1deb5bb752e4</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Published / Credit</span>
+          <span class="meta-value">2027-01-01 · Xiao Wang (PDSCS Team@CEPRI)</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="article-layout">
+      <aside class="toc-rail" aria-label="Advisory contents">
+        <p class="toc-title">On This Page</p>
+        <ul class="toc-list">
+          <li><a href="#overview">Overview &amp; Affected Paths</a></li>
+          <li><a href="#root-cause">Root Cause &amp; Source Code</a></li>
+          <li><a href="#verification">Hardware Verification</a></li>
+          <li><a href="#remediation">Recommended Remediation</a></li>
+          <li><a href="#timeline">Disclosure Timeline</a></li>
+        </ul>
+        <hr class="toc-divider">
+        <p class="toc-title">Other Advisories in Series</p>
+        <ul class="toc-list">
+          <li><a href="../2027-01-01-rt-thread-smart-lwp-shm-dangling-pte-uaf/">RTT-02A · Dangling PTE (UAF)</a></li>
+          <li><a href="../2027-01-01-rt-thread-smart-lwp-shm-missing-lock-double-free/">RTT-02B · Missing Lock (Double-Free)</a></li>
+          <li><a href="../2027-01-01-rt-thread-smart-sys-rt-timer-control-callback-overwrite/">RTT-04 · Timer Callback Overwrite</a></li>
+        </ul>
+        <hr class="toc-divider">
+        <button type="button" class="copy-anchor-btn" data-copy-page="true" style="width:100%;justify-content:center;">Copy Page URL</button>
+      </aside>
+
+      <div class="article-main">
+        <section id="overview" class="panel">
+          <div class="section-header">
+            <div>
+              <div class="section-kicker">Advisory Summary · AArch64 &amp; RV64 LWP Signal Return</div>
+              <h2>Overview &amp; Affected Code Paths</h2>
+            </div>
+            <button type="button" class="copy-anchor-btn" data-copy-page="true">Copy URL</button>
+          </div>
+          <dl class="facts-grid">
+            <div>
+              <dt>Repository</dt>
+              <dd><a href="https://github.com/RT-Thread/rt-thread" rel="noopener noreferrer">https://github.com/RT-Thread/rt-thread</a></dd>
+            </div>
+            <div>
+              <dt>Pinned Commit</dt>
+              <dd class="mono">332ac026959dab0c489ab7d8ac305f78f5559398</dd>
+            </div>
+            <div>
+              <dt>Affected Component / Code Path</dt>
+              <dd class="mono">components/lwp/arch/aarch64/cortex-a/lwp_arch.c:188-205<br>components/lwp/arch/aarch64/cortex-a/lwp_gcc.S:349-372<br>components/lwp/arch/risc-v/rv64/lwp_arch.c:289-305</dd>
+            </div>
+            <div>
+              <dt>Trigger Privilege &amp; Scope</dt>
+              <dd>Any unprivileged EL0 LWP registering a signal handler via <code>sys_sigaction</code> and returning via <code>sigreturn</code>.</dd>
+            </div>
+          </dl>
+          <p class="callout">
+            <strong>Defensive Scope:</strong> No weaponized exploit binaries are hosted here. All code snippets reproduce verbatim upstream source at commit <a href="https://github.com/RT-Thread/rt-thread/tree/332ac026959dab0c489ab7d8ac305f78f5559398" rel="noopener noreferrer"><code>332ac026959dab0c489ab7d8ac305f78f5559398</code></a> alongside minimal diagnostic output captured on an isolated development board.
+          </p>
+        </section>
+
+        <section id="root-cause" class="panel">
+          <h2>Technical Root Cause &amp; Verbatim Upstream Code</h2>
+          <p>
+            During signal return (<code>sigreturn</code>) on AArch64, <code>arch_signal_ucontext_restore()</code> validates only that <code>user_sp</code> falls within user-accessible memory (<code>lwp_user_accessable</code>). It never copies the saved <code>struct signal_ucontext</code> exception frame into a kernel bounce buffer, nor does it sanitize <code>SPSR_EL1</code> (processor mode / exception level bits) or validate <code>ELR_EL1</code> (return program counter). Immediately afterward, the assembly trampoline in <code>lwp_gcc.S</code> switches <code>spsel</code> to <code>0</code> (<code>SP_EL0</code>), executes <code>RESTORE_IRQ_CONTEXT_NO_SPEL0</code> straight from writable user-space memory, and branches to <code>arch_ret_to_user</code> (<code>eret</code>).
+          </p>
+          <p>
+            Because the processor executes <code>eret</code> with caller-controlled <code>SPSR_EL1</code> and <code>ELR_EL1</code>, any unprivileged EL0 Light-Weight Process that registers a signal handler can forge <code>SPSR_EL1 = 0x3c5</code> (<code>EL1h</code>) and point <code>ELR_EL1</code> to its own code, transitioning directly into EL1 supervisor execution. The identical unsanitized user-frame pointer return pattern also exists on RV64 in <code>components/lwp/arch/risc-v/rv64/lwp_arch.c:289-305</code>.
+          </p>
+
+          <div class="code-wrap">
+            <div class="code-caption">
+              <span>components/lwp/arch/aarch64/cortex-a/lwp_arch.c:188-205</span>
+              <a href="https://github.com/RT-Thread/rt-thread/blob/332ac026959dab0c489ab7d8ac305f78f5559398/components/lwp/arch/aarch64/cortex-a/lwp_arch.c#L188-L205" rel="noopener noreferrer">View on GitHub</a>
+            </div>
+<pre><code>188: void *arch_signal_ucontext_restore(rt_base_t user_sp, rt_base_t kernel_sp)
+189: {
+190:     struct signal_ucontext *new_sp;
+191:     new_sp = (void *)user_sp;
+192:
+193:     if (lwp_user_accessable(new_sp, sizeof(*new_sp)))
+194:     {
+195:         lwp_thread_signal_mask(rt_thread_self(), LWP_SIG_MASK_CMD_SET_MASK, &amp;new_sp-&gt;save_sigmask, RT_NULL);
+196:         arch_signal_post_action(new_sp, kernel_sp);
+197:     }
+198:     else
+199:     {
+200:         LOG_I("User frame corrupted during signal handling\nexiting...");
+201:         sys_exit_group(EXIT_FAILURE);
+202:     }
+203:
+204:     return (char *)&amp;new_sp-&gt;frame + sizeof(struct rt_hw_exp_stack);
+205: }</code></pre>
+          </div>
+
+          <div class="code-wrap">
+            <div class="code-caption">
+              <span>components/lwp/arch/aarch64/cortex-a/lwp_gcc.S:349-372</span>
+              <a href="https://github.com/RT-Thread/rt-thread/blob/332ac026959dab0c489ab7d8ac305f78f5559398/components/lwp/arch/aarch64/cortex-a/lwp_gcc.S#L349-L372" rel="noopener noreferrer">View on GitHub</a>
+            </div>
+<pre><code>349:     /* drop current exception frame &amp; sigreturn */
+350:     add sp, sp, #(CONTEXT_SIZE + 0x10)
+351:     mov x1, sp
+352:     mrs x0, sp_el0
+353:     bl  arch_signal_ucontext_restore
+354:     add x0, x0, #-CONTEXT_SIZE
+355:     msr sp_el0, x0
+...
+361:     msr daifset, #3
+363:     /* restore previous exception frame */
+364:     msr spsel, #0
+366:     RESTORE_IRQ_CONTEXT_NO_SPEL0
+368:     msr spsel, #1
+370:     SAVE_IRQ_CONTEXT
+372:     b arch_ret_to_user</code></pre>
+          </div>
+
+          <div class="code-wrap">
+            <div class="code-caption">
+              <span>components/lwp/arch/risc-v/rv64/lwp_arch.c:289-305 (same unsanitized pattern)</span>
+              <a href="https://github.com/RT-Thread/rt-thread/blob/332ac026959dab0c489ab7d8ac305f78f5559398/components/lwp/arch/risc-v/rv64/lwp_arch.c#L289-L305" rel="noopener noreferrer">View on GitHub</a>
+            </div>
+<pre><code>289: void *arch_signal_ucontext_restore(rt_base_t user_sp)
+290: {
+291:     struct signal_ucontext *new_sp;
+292:     new_sp = (void *)user_sp;
+293:
+294:     if (lwp_user_accessable(new_sp, sizeof(*new_sp)))
+295:     {
+296:         lwp_thread_signal_mask(rt_thread_self(), LWP_SIG_MASK_CMD_SET_MASK, &amp;new_sp-&gt;save_sigmask, RT_NULL);
+297:     }
+298:     else
+299:     {
+300:         LOG_I("User frame corrupted during signal handling\nexiting...");
+301:         sys_exit_group(EXIT_FAILURE);
+302:     }
+303:
+304:     return (void *)&amp;new_sp-&gt;frame;
+305: }</code></pre>
+          </div>
+        </section>
+
+        <section id="verification" class="panel">
+          <h2>Hardware Verification Summary (ATK-DLRK3568B2, AArch64)</h2>
+          <p>
+            Verified on a physical Rockchip RK3568B2 board running RT-Thread Smart <code>v5.4.0</code> (commit <code>332ac026959d</code>, <code>bsp/rockchip/rk3500</code>, build Dec 1 2026). From an unprivileged EL0 process registering a <code>SIGUSR1</code> handler, forging <code>SPSR_EL1 = 0x3c5</code> (<code>EL1h</code>) and <code>ELR_EL1 = el1_marker</code> transferred execution into EL1, where EL0-forbidden privileged system registers were read cleanly before returning to EL0:
+          </p>
+          <div class="code-wrap">
+            <div class="code-caption"><span>Captured board diagnostic log (abbreviated)</span></div>
+<pre><code>[POC] RTT-10 sigreturn SPSR_EL1/ELR_EL1 forgery (aarch64 EL0 LWP)
+[POC] RTT-10 A: ELR_FORGED_TAKEN (signal return jumped to user-controlled PC)
+[POC] RTT-10 B: forging SPSR_EL1=0x3c5 (EL1h) + PC=el1_marker ...
+[POC] RTT-10 EC4_PROBE: EL1_ENTRY_CONFIRMED, CurrentEL=0x0000000000000004 SCTLR_EL1=0x0000000030d01805 TTBR0_EL1=0x00010000d03f9000
+[POC] handler_hits=0x0000000000000002 el0_marker_hit=0x0000000000000001 el1_marker_hit=0x0000000000000001</code></pre>
+          </div>
+        </section>
+
+        <section id="remediation" class="panel">
+          <h2>Recommended Remediation</h2>
+          <ul>
+            <li>Copy the entire <code>struct signal_ucontext</code> frame from user memory into kernel stack storage (<code>lwp_get_from_user</code>) before validation to eliminate the TOCTOU window (<code>CWE-367</code>).</li>
+            <li>On AArch64, force <code>spsr</code> to EL0t (mask out privileged mode bits and interrupt-disable bits <code>DAIF</code>) and validate that <code>elr</code> and <code>sp_el0</code> reside inside the caller's mapped user address space.</li>
+            <li>Apply equivalent CSR sanitization on RV64 (clear <code>SSTATUS_SPP</code>, enforce <code>SSTATUS_SPIE</code>, and verify <code>sepc</code> stays within user space) before executing <code>sret</code>.</li>
+          </ul>
+        </section>
+
+        <section id="timeline" class="panel">
+          <h2>Disclosure Timeline &amp; Attribution</h2>
+          <ul>
+            <li><strong>2026-12-11:</strong> Hardware-verified report submitted privately to VulnCheck CNA (<code>disclosure@vulncheck.com</code>).</li>
+            <li><strong>2026-12-22:</strong> VulnCheck CNA validated tracking ID <code>771f82d7-5a16-5b33-a046-1deb5bb752e4</code> as CVE-eligible and cleared public reference publication due to the lack of a clear confidential maintainer relay channel.</li>
+            <li><strong>2027-01-01:</strong> Standalone public advisory published at <code>moon-worker.github.io</code>.</li>
+          </ul>
+          <p>
+            <strong>AI Disclosure:</strong> Automated research tooling assisted in vulnerability discovery and drafting; the finding was independently reviewed and verified against upstream commit <code>332ac026959dab0c489ab7d8ac305f78f5559398</code> and physical hardware.
+          </p>
+          <p>
+            <strong>Credit:</strong> Xiao Wang (PDSCS Team@CEPRI) · <a href="mailto:watson_@outlook.com">watson_@outlook.com</a> · <a href="https://github.com/moon-worker" rel="noopener noreferrer">@moon-worker</a>
+          </p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <span>&copy; 2027 Xiao Wang (PDSCS Team@CEPRI) · RTT-10 Advisory</span>
+    <span><a href="../../">&larr; Back to All Advisories</a></span>
+  </footer>
+
+  <script src="../../assets/theme.js"></script>
+</body>
+</html>

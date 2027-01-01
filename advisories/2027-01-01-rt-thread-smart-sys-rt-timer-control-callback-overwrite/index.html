@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const s = localStorage.getItem("color-scheme");
+      document.querySelector('meta[name="color-scheme"]').content = s === "light" || s === "dark" ? s : "light dark";
+    } catch {}
+  </script>
+  <title>RT-Thread Smart v5.4.0: Unfiltered sys_rt_timer_control() Exposes and Replaces EL1 Timer Callbacks</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234338ca'/%3E%3Ctext x='16' y='21' font-family='monospace' font-size='14' font-weight='700' text-anchor='middle' fill='white'%3ESR%3C/text%3E%3C/svg%3E">
+  <meta name="description" content="Security advisory for RT-Thread Smart v5.4.0 (commit 332ac026959dab0c489ab7d8ac305f78f5559398): sys_rt_timer_control() forwards RT_TIMER_CTRL_GET_FUNC/SET_FUNC/GET_PARM/SET_PARM unfiltered to rt_timer_control() (CWE-284 / CWE-269).">
+  <link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../../">
+        <span class="brand-mark" aria-hidden="true">SR</span>
+        <span>moon-worker Security Advisories</span>
+      </a>
+      <div class="header-actions">
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="../../">All Advisories</a>
+          <a href="./" aria-current="page">RTT-04</a>
+          <a href="https://github.com/RT-Thread/rt-thread" rel="noopener noreferrer">Upstream Repo</a>
+        </nav>
+        <div class="theme-toggle" role="group" aria-label="Color theme">
+          <button type="button" class="theme-btn" data-theme="light" aria-pressed="false">Light</button>
+          <button type="button" class="theme-btn" data-theme="dark" aria-pressed="false">Dark</button>
+          <button type="button" class="theme-btn" data-theme="system" aria-pressed="true">System</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <span class="eyebrow">RTT-04 · VulnCheck CVD 5322fdc6-c11d-55e8-a9e9-0b774965c03f</span>
+      <h1>Unfiltered <code>sys_rt_timer_control()</code> Exposes and Allows Replacement of EL1 Kernel Timer Callbacks</h1>
+      <p class="hero-lead">
+        In <strong>RT-Thread Smart</strong> (<code>RT-Thread/rt-thread</code>, tested at commit <code>332ac026959dab0c489ab7d8ac305f78f5559398</code>), <code>sys_rt_timer_control()</code> in <code>components/lwp/syscall/syscall_rt_ipc.c</code> forwards supervisor-only timer control commands (<code>RT_TIMER_CTRL_GET_FUNC</code>, <code>SET_FUNC</code>, <code>GET_PARM</code>, <code>SET_PARM</code>) directly from EL0 to <code>rt_timer_control()</code> without filtering.
+      </p>
+      <div class="meta-grid">
+        <div class="meta-item">
+          <span class="meta-label">Supplier / Product</span>
+          <span class="meta-value">RT-Thread · RT-Thread Smart RTOS</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Affected Version / Commit</span>
+          <span class="meta-value">&le; v5.4.0 (<span class="mono">332ac026959d</span>, 2026-11-29)</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Severity / CWE</span>
+          <span class="meta-value"><span class="badge badge-crit">8.8 High</span> <span class="mono">CWE-284 / CWE-269</span></span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">CVSS v3.1 Vector</span>
+          <span class="meta-value mono" style="font-size:0.78em;">AV:L/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">VulnCheck Tracking ID</span>
+          <span class="meta-value mono" style="font-size:0.78em;">5322fdc6-c11d-55e8-a9e9-0b774965c03f</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Published / Credit</span>
+          <span class="meta-value">2027-01-01 · Xiao Wang (PDSCS Team@CEPRI)</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="article-layout">
+      <aside class="toc-rail" aria-label="Advisory contents">
+        <p class="toc-title">On This Page</p>
+        <ul class="toc-list">
+          <li><a href="#overview">Overview &amp; CVE-2025-1115 Distinction</a></li>
+          <li><a href="#root-cause">Root Cause &amp; Source Code</a></li>
+          <li><a href="#verification">Hardware Verification</a></li>
+          <li><a href="#remediation">Recommended Remediation</a></li>
+          <li><a href="#timeline">Disclosure Timeline</a></li>
+        </ul>
+        <hr class="toc-divider">
+        <p class="toc-title">Other Advisories in Series</p>
+        <ul class="toc-list">
+          <li><a href="../2027-01-01-rt-thread-smart-sigreturn-el0-to-el1-privilege-escalation/">RTT-10 · Unsanitized <code>sigreturn</code></a></li>
+          <li><a href="../2027-01-01-rt-thread-smart-lwp-shm-dangling-pte-uaf/">RTT-02A · Dangling PTE (UAF)</a></li>
+          <li><a href="../2027-01-01-rt-thread-smart-lwp-shm-missing-lock-double-free/">RTT-02B · Missing Lock (Double-Free)</a></li>
+        </ul>
+        <hr class="toc-divider">
+        <button type="button" class="copy-anchor-btn" data-copy-page="true" style="width:100%;justify-content:center;">Copy Page URL</button>
+      </aside>
+
+      <div class="article-main">
+        <section id="overview" class="panel">
+          <div class="section-header">
+            <div>
+              <div class="section-kicker">Advisory Summary · LWP Timer Syscall Command Filtering</div>
+              <h2>Overview &amp; Scope Distinction vs. <code>CVE-2025-1115</code></h2>
+            </div>
+            <button type="button" class="copy-anchor-btn" data-copy-page="true">Copy URL</button>
+          </div>
+          <dl class="facts-grid">
+            <div>
+              <dt>Repository</dt>
+              <dd><a href="https://github.com/RT-Thread/rt-thread" rel="noopener noreferrer">https://github.com/RT-Thread/rt-thread</a></dd>
+            </div>
+            <div>
+              <dt>Pinned Commit</dt>
+              <dd class="mono">332ac026959dab0c489ab7d8ac305f78f5559398</dd>
+            </div>
+            <div>
+              <dt>Affected Component / Code Path</dt>
+              <dd class="mono">components/lwp/syscall/syscall_rt_ipc.c:1188-1191</dd>
+            </div>
+            <div>
+              <dt>Vulnerability Type</dt>
+              <dd>Improper Access Control / Privileged Control-Command Pass-Through (<span class="mono">CWE-284 / CWE-269</span>)</dd>
+            </div>
+          </dl>
+          <div class="callout">
+            <strong>Scope Distinction vs. <code>CVE-2025-1115</code>:</strong> Raw kernel timer pointers returned by <code>sys_rt_timer_create()</code> and forged <code>rt_timer_t</code> handle acceptance are already tracked under <code>CVE-2025-1115</code> (RT-Thread issue #9877). This advisory specifically tracks the distinct unfiltered command pass-through (<code>RT_TIMER_CTRL_GET_FUNC</code>, <code>RT_TIMER_CTRL_SET_FUNC</code>, <code>RT_TIMER_CTRL_GET_PARM</code>, and <code>RT_TIMER_CTRL_SET_PARM</code>) in <code>sys_rt_timer_control()</code>, confirmed separately eligible for a new CVE by VulnCheck CNA on 2026-12-22.
+          </div>
+        </section>
+
+        <section id="root-cause" class="panel">
+          <h2>Technical Root Cause &amp; Verbatim Upstream Code</h2>
+          <p>
+            The user-facing syscall wrapper <code>sys_rt_timer_control()</code> in <code>components/lwp/syscall/syscall_rt_ipc.c:1188-1191</code> forwards <code>timer</code>, <code>cmd</code>, and <code>arg</code> straight into the kernel API <code>rt_timer_control()</code> with zero command allowlisting. As a result, an unprivileged EL0 process can invoke supervisor-only timer commands directly:
+          </p>
+          <ul>
+            <li><code>RT_TIMER_CTRL_GET_FUNC</code> &amp; <code>RT_TIMER_CTRL_GET_PARM</code>: leak live EL1 kernel <code>.text</code> timer callback addresses (defeating kernel address confidentiality) and callback arguments.</li>
+            <li><code>RT_TIMER_CTRL_SET_FUNC</code> &amp; <code>RT_TIMER_CTRL_SET_PARM</code>: overwrite the kernel timer's timeout function pointer and argument with caller-supplied values executed directly in EL1 interrupt/timer context.</li>
+          </ul>
+
+          <div class="code-wrap">
+            <div class="code-caption">
+              <span>components/lwp/syscall/syscall_rt_ipc.c:1188-1191</span>
+              <a href="https://github.com/RT-Thread/rt-thread/blob/332ac026959dab0c489ab7d8ac305f78f5559398/components/lwp/syscall/syscall_rt_ipc.c#L1188-L1191" rel="noopener noreferrer">View on GitHub</a>
+            </div>
+<pre><code>1188: sysret_t sys_rt_timer_control(rt_timer_t timer, int cmd, void *arg)
+1189: {
+1190:     return rt_timer_control(timer, cmd, arg);
+1191: }</code></pre>
+          </div>
+        </section>
+
+        <section id="verification" class="panel">
+          <h2>Hardware Verification Summary (ATK-DLRK3568B2, AArch64)</h2>
+          <p>
+            Verified on a physical Rockchip RK3568B2 board running RT-Thread Smart <code>v5.4.0</code> (commit <code>332ac026959d</code>). Calling <code>sys_rt_timer_control()</code> on a live timer with <code>RT_TIMER_CTRL_GET_FUNC</code> and <code>RT_TIMER_CTRL_SET_FUNC</code> succeeded (<code>rc = 0</code>) and disclosed a live EL1 kernel <code>.text</code> callback address:
+          </p>
+          <div class="code-wrap">
+            <div class="code-caption"><span>Captured board diagnostic log (abbreviated, callback safely restored)</span></div>
+<pre><code>[POC RTT-04] S3 genuine timer supervisor-only command passthrough
+[POC RTT-04]   real GET_FUNC rc = 0x0000000000000000
+[POC RTT-04]   real timeout_func(kernel .text) = 0xffff0000004cb0c8
+[POC RTT-04]   real SET_FUNC(restore) rc = 0x0000000000000000
+[POC RTT-04]   SET_ONESHOT rc = 0x0000000000000000
+[POC RTT-04]   SET_PERIODIC rc = 0x0000000000000000</code></pre>
+          </div>
+        </section>
+
+        <section id="remediation" class="panel">
+          <h2>Recommended Remediation</h2>
+          <ul>
+            <li>Enforce an explicit allowlist of safe user-space timer control commands (e.g., <code>RT_TIMER_CTRL_GET_TIME</code>, <code>RT_TIMER_CTRL_SET_TIME</code>, <code>RT_TIMER_CTRL_SET_ONESHOT</code>, <code>RT_TIMER_CTRL_SET_PERIODIC</code>, <code>RT_TIMER_CTRL_GET_STATE</code>) inside <code>sys_rt_timer_control()</code>, and reject <code>RT_TIMER_CTRL_GET_FUNC</code>, <code>RT_TIMER_CTRL_SET_FUNC</code>, <code>RT_TIMER_CTRL_GET_PARM</code>, and <code>RT_TIMER_CTRL_SET_PARM</code> with <code>-EPERM</code> / <code>-EINVAL</code>.</li>
+            <li>Copy <code>arg</code> safely via <code>lwp_get_from_user</code> / <code>lwp_put_to_user</code> and combine with opaque handle validation (addressing <code>CVE-2025-1115</code>).</li>
+          </ul>
+        </section>
+
+        <section id="timeline" class="panel">
+          <h2>Disclosure Timeline &amp; Attribution</h2>
+          <ul>
+            <li><strong>2026-12-11:</strong> Hardware-verified report submitted privately to VulnCheck CNA (<code>disclosure@vulncheck.com</code>).</li>
+            <li><strong>2026-12-22:</strong> VulnCheck CNA validated tracking ID <code>5322fdc6-c11d-55e8-a9e9-0b774965c03f</code> (strictly scoped to unfiltered <code>GET_FUNC/SET_FUNC/GET_PARM/SET_PARM</code> commands) as CVE-eligible and cleared public reference publication.</li>
+            <li><strong>2027-01-01:</strong> Standalone public advisory published at <code>moon-worker.github.io</code>.</li>
+          </ul>
+          <p>
+            <strong>AI Disclosure:</strong> Automated research tooling assisted in vulnerability discovery and drafting; the finding was independently reviewed and verified against upstream commit <code>332ac026959dab0c489ab7d8ac305f78f5559398</code> and physical hardware.
+          </p>
+          <p>
+            <strong>Credit:</strong> Xiao Wang (PDSCS Team@CEPRI) · <a href="mailto:watson_@outlook.com">watson_@outlook.com</a> · <a href="https://github.com/moon-worker" rel="noopener noreferrer">@moon-worker</a>
+          </p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <span>&copy; 2027 Xiao Wang (PDSCS Team@CEPRI) · RTT-04 Advisory</span>
+    <span><a href="../../">&larr; Back to All Advisories</a></span>
+  </footer>
+
+  <script src="../../assets/theme.js"></script>
+</body>
+</html>

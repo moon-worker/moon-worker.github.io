@@ -5,7 +5,19 @@
     <lastmod>2027-01-01</lastmod>
   </url>
   <url>
-    <loc>https://moon-worker.github.io/advisories/2027-01-01-rt-thread-smart-four-kernel-vulnerabilities/</loc>
+    <loc>https://moon-worker.github.io/advisories/2027-01-01-rt-thread-smart-sigreturn-el0-to-el1-privilege-escalation/</loc>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://moon-worker.github.io/advisories/2027-01-01-rt-thread-smart-lwp-shm-dangling-pte-uaf/</loc>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://moon-worker.github.io/advisories/2027-01-01-rt-thread-smart-lwp-shm-missing-lock-double-free/</loc>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://moon-worker.github.io/advisories/2027-01-01-rt-thread-smart-sys-rt-timer-control-callback-overwrite/</loc>
     <lastmod>2027-01-01</lastmod>
   </url>
 </urlset>
